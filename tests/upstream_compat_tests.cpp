@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <iostream>
 #include <iterator>
 #include <map>
@@ -1141,6 +1142,12 @@ int main(int argc, char** argv) {
     }
 
     try {
+        const auto ghost = dayo::core::loadEffectGraph(
+            sourceDirectory / "postprocess/lensflare/ikLensGhost/ikLensGhost.fxdayo");
+        ok &= check(std::ranges::any_of(ghost.passes, [](const auto& pass) {
+                        return pass.name == "BlurX" && pass.type == dayo::core::EffectPassType::postprocess;
+                    }),
+                    "ikLensGhost defaults omitted FX pass types to postprocess");
         const auto previewEffect = dayo::core::loadEffectGraph(sourceDirectory / "renderer/Preview.fxdayo");
         ok &= check(previewEffect.passes.size() == 5 && !previewEffect.hlsl.empty(), "Preview fxdayo graph");
         const auto previewRaster =
@@ -1225,7 +1232,8 @@ int main(int argc, char** argv) {
       "DSV": {"name":"Depth", "clear":true, "depth":0.25},
       "rasterizerDesc": {"cullMode":"front"},
       "depthStencilDesc": {"depthWriteMask":"zero", "depthFunc":"less_equal"},
-      "blendDesc": {"renderTarget0": {"blendEnable":true, "srcBlend":"one", "destBlend":"inv_src_alpha", "blendOp":"add"}},
+      "blendDesc": {"renderTarget0": {"blendEnable":true, "srcBlend":"one", "destBlend":"inv_src_alpha",
+                                      "blendOp":"add", "renderTargetWriteMask":"NONE"}},
       "rasterModelTarget":"other"
     }]
   }
@@ -1240,9 +1248,18 @@ float4 PS() : SV_TARGET { return 1; }
                         fixturePass.graphics.depthStencil.depthFunc == dayo::core::EffectDepthFunc::lessEqual &&
                         fixturePass.graphics.modelTarget == dayo::core::fx::RasterModelTarget::other &&
                         fixturePass.graphics.blend.front().srcColor == "one" &&
+                        fixturePass.graphics.blend.front().colorWriteMask == 0 &&
                         fixturePass.renderTargets.front().clearValue.color[1] == 0.5F &&
                         fixturePass.depth.clearValue.depth == 0.25F,
                     "YRZFX graphics state fixture");
+        for (const auto& [name, mask] : std::initializer_list<std::pair<std::string, int>>{
+                 {"RED", 1}, {"GREEN", 2}, {"BLUE", 4}, {"ALPHA", 8}, {"COLOR", 7}, {"ALL", 15}}) {
+            auto source = fixture;
+            source.replace(source.find("NONE"), 4, name);
+            const auto graph = dayo::core::loadEffectGraphFromText("write-mask.fxdayo", source);
+            ok &= check(graph.passes.front().graphics.blend.front().colorWriteMask == mask,
+                        "YRZFX render target write mask " + name);
+        }
         ok &= check(fixtureEffect.rawYrzfx.find("Fixture") != std::string::npos,
                     "YRZFX source section is retained verbatim in the graph");
 
