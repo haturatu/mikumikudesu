@@ -1068,6 +1068,7 @@ int Application::run() {
     }
     platform::WindowOptions windowOptions;
     windowOptions.title = "mikumikudesu — SDL3 + Vulkan";
+    windowOptions.headless = options_.headless;
     windowOptions.hidden = options_.hidden || options_.probeOnly || options_.videoExport.has_value();
     auto window = platform::createWindow(windowOptions);
     auto device = graphics::createVulkanDevice(*window, options_.validation, options_.vulkan);
@@ -1311,15 +1312,20 @@ int Application::run() {
             if (videoFrame != uploadedVideoFrame_)
                 refreshVideoFrame();
         }
-        device->beginUiFrame();
-        buildUi();
+        if (!options_.headless) {
+            device->beginUiFrame();
+            buildUi();
+        }
         if (playing_ && !nativePlaybackWasActive_)
             nativeOnStartPending_ = true;
         nativePlaybackWasActive_ = playing_;
         frameProfiler_.addDrawStats(animatedVertexCount_, static_cast<std::uint64_t>(animatedDraws_.size()));
         {
             auto render = frameProfiler_.measure(core::ProfileSection::render);
-            device->renderFrame();
+            if (options_.headless)
+                static_cast<void>(device->renderToImage({window->pixelWidth(), window->pixelHeight()}));
+            else
+                device->renderFrame();
             frameProfiler_.setGpuNanoseconds(device->previewGpuNanoseconds());
             const auto timings = device->previewPassTimings();
             frameProfiler_.setGpuPassNanoseconds(

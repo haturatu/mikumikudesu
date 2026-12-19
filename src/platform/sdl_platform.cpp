@@ -135,9 +135,35 @@ class SdlWindow final : public Window {
     bool minimized_{};
 };
 
+class OffscreenWindow final : public Window {
+  public:
+    explicit OffscreenWindow(const WindowOptions& options) : options_(options) {}
+    SDL_Window* sdlHandle() const noexcept override {
+        return nullptr;
+    }
+    std::uint32_t pixelWidth() const noexcept override {
+        return options_.width;
+    }
+    std::uint32_t pixelHeight() const noexcept override {
+        return options_.height;
+    }
+    bool minimized() const noexcept override {
+        return false;
+    }
+    std::vector<WindowEvent> pollEvents() override {
+        return {};
+    }
+    void setTitle(const std::string&) override {}
+
+  private:
+    WindowOptions options_;
+};
+
 } // namespace
 
 std::unique_ptr<Window> createWindow(const WindowOptions& options) {
+    if (options.headless)
+        return std::make_unique<OffscreenWindow>(options);
     return std::make_unique<SdlWindow>(options);
 }
 

@@ -730,7 +730,9 @@ VkDeviceSize alignDeviceAddress(VkDeviceSize value, VkDeviceSize alignment) {
 VulkanDevice::VulkanDevice(platform::Window& window, bool validation, VulkanOptions options)
     : options_(options), window_(window), validation_(validation), accelerationBackend_(*this) {
     createInstance(validation);
-    createSurface();
+    capabilities_.offscreenOnly = window_.sdlHandle() == nullptr;
+    if (!capabilities_.offscreenOnly)
+        createSurface();
     selectPhysicalDevice();
     queryCapabilities();
     previewQuality_ = previewQualitySettings(options_.quality,
@@ -741,14 +743,20 @@ VulkanDevice::VulkanDevice(platform::Window& window, bool validation, VulkanOpti
     createPipelineCache();
     uploadContext_ = std::make_unique<VulkanUploadContext>(device_, physicalDevice_, queue_, queueFamily_,
                                                            timelineSemaphore_, nextTimelineValue_);
-    createSwapchain();
+    if (capabilities_.offscreenOnly) {
+        swapchainFormat_ = VK_FORMAT_B8G8R8A8_SRGB;
+        swapchainExtent_ = {window_.pixelWidth(), window_.pixelHeight()};
+    } else {
+        createSwapchain();
+    }
     createPreviewDescriptors();
     createPipeline();
     createNativeOutputPipeline();
     createNativeDeformPipeline();
     createNativeEnvironmentPipelines();
     createFrames();
-    createUi();
+    if (!capabilities_.offscreenOnly)
+        createUi();
     const std::array<PreviewVertex, 3> fallbackVertices{{
         {{0.0F, -0.65F, 0.0F}, {}, {}},
         {{0.65F, 0.55F, 0.0F}, {}, {}},
@@ -933,12 +941,15 @@ void VulkanDevice::createInstance(bool validation) {
         log::warn("VK_LAYER_KHRONOS_validation is unavailable; continuing without validation");
     }
 
-    std::uint32_t extensionCount = 0;
-    const char* const* sdlExtensions = SDL_Vulkan_GetInstanceExtensions(&extensionCount);
-    if (sdlExtensions == nullptr) {
-        throw std::runtime_error(std::string("SDL Vulkan extensions failed: ") + SDL_GetError());
+    std::vector<const char*> extensions;
+    if (window_.sdlHandle()) {
+        std::uint32_t extensionCount = 0;
+        const char* const* sdlExtensions = SDL_Vulkan_GetInstanceExtensions(&extensionCount);
+        if (sdlExtensions == nullptr) {
+            throw std::runtime_error(std::string("SDL Vulkan extensions failed: ") + SDL_GetError());
+        }
+        extensions.assign(sdlExtensions, sdlExtensions + extensionCount);
     }
-    std::vector<const char*> extensions(sdlExtensions, sdlExtensions + extensionCount);
     if (validation_)
         extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
@@ -1004,8 +1015,9 @@ void VulkanDevice::selectPhysicalDevice() {
         std::vector<VkQueueFamilyProperties> families(familyCount);
         vkGetPhysicalDeviceQueueFamilyProperties(candidate, &familyCount, families.data());
         for (std::uint32_t i = 0; i < familyCount; ++i) {
-            VkBool32 present = VK_FALSE;
-            check(vkGetPhysicalDeviceSurfaceSupportKHR(candidate, i, surface_, &present), "query surface support");
+            VkBool32 present = VK_TRUE;
+            if (surface_)
+                check(vkGetPhysicalDeviceSurfaceSupportKHR(candidate, i, surface_, &present), "query surface support");
             if ((families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) == 0 || present == VK_FALSE)
                 continue;
             const int score = properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU     ? 1000
@@ -1146,7 +1158,7 @@ void VulkanDevice::queryCapabilities() {
     capabilities_.fragmentShaderBarycentric = barycentric.fragmentShaderBarycentric == VK_TRUE &&
                                               hasName(extensions, VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME);
 
-    if (!capabilities_.swapchain)
+    if (!capabilities_.supportsPreview())
         throw std::runtime_error("selected GPU lacks VK_KHR_swapchain");
     if (!capabilities_.timelineSemaphore)
         throw std::runtime_error("selected GPU lacks timelineSemaphore");
@@ -1184,10 +1196,9 @@ void VulkanDevice::createLogicalDevice() {
                               .queueCount = 1,
                               .pQueuePriorities = priorities.data()});
 
-    std::vector<const char*> extensions{
-        VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-        VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
-    };
+    std::vector<const char*> extensions{VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME};
+    if (surface_)
+        extensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     if (memoryBudgetSupported_)
         extensions.push_back(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);
     const bool rtBase = capabilities_.accelerationStructure && capabilities_.bufferDeviceAddress;

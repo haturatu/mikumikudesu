@@ -45,6 +45,11 @@ bool equalVideoExport(const dayo::app::VideoExportOptions& left, const dayo::app
 int main() {
     bool ok = true;
 
+    const auto server = parse({"mikumikudesu", "--headless", "--rpc-socket", "/tmp/dayo.sock"});
+    ok &= server.headless && server.rpcSocket == "/tmp/dayo.sock";
+    ok &= rejects([] { static_cast<void>(parse({"mikumikudesu", "--headless"})); }, "headless without work");
+    ok &= rejects([] { static_cast<void>(parse({"mikumikudesu", "--rpc-socket", "a", "--probe"})); }, "RPC with probe");
+
     const auto tuning = parse({"mikumikudesu", "--preview-quality", "apu", "--present", "immediate"});
     ok &= tuning.vulkan.quality == dayo::graphics::PreviewQuality::apu &&
           tuning.vulkan.present == dayo::graphics::PresentMode::immediate;
