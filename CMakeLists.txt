@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 project(mikumikudesu VERSION 0.1.0 LANGUAGES CXX)
 
 # Native application version is independent of the upstream compatibility baseline.
-set(DAYO_UPSTREAM_VERSION "1.30")
+set(DAYO_UPSTREAM_VERSION "1.41")
 
 include(CTest)
 include(FetchContent)

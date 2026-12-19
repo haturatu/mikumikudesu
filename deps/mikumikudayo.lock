@@ -1,5 +1,5 @@
 # Pinned MikuMikuDayo release asset used by tests and packaging.
-VERSION=MikuMikuDayo130
-ARCHIVE=MikuMikuDayo130.zip
-URL=https://github.com/pennennennennennenem/MikuMikuDayo/releases/download/MikuMikuDayo130/MikuMikuDayo130.zip
-SHA256=7d5b9bc0183ea24f9fce24a91739346d50dace7ef022d75cd6bf265e12d0a6bb
+VERSION=MikuMikuDayo141
+ARCHIVE=MikuMikuDayo141.zip
+URL=https://github.com/pennennennennennenem/MikuMikuDayo/releases/download/MikuMikuDayo141/MikuMikuDayo141.zip
+SHA256=a79fa44a18e101c997db678eb187bf7b80de01e67bfddd0a27b80f6089cdb8c8
