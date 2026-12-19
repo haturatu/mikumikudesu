@@ -1077,7 +1077,7 @@ void saveProject(const std::filesystem::path& path, const DayoProject& project) 
     upstream["cereal_class_version"] = 3;
     upstream["ver"] = 3;
     upstream["assetPath"] = base.generic_string();
-    upstream["dayoVer"] = 130;
+    upstream["dayoVer"] = 141;
     upstream["models"] = std::move(upstreamModels);
     upstream["fxinfo"] = std::move(upstreamEffects);
     Json upstreamEditor = upstream.value("editor", Json::object());
