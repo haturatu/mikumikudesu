@@ -1142,11 +1142,13 @@ int main(int argc, char** argv) {
     }
 
     try {
-        const auto ghost = dayo::core::loadEffectGraph(
-            sourceDirectory / "postprocess/lensflare/ikLensGhost/ikLensGhost.fxdayo");
-        ok &= check(std::ranges::any_of(ghost.passes, [](const auto& pass) {
-                        return pass.name == "BlurX" && pass.type == dayo::core::EffectPassType::postprocess;
-                    }),
+        const auto ghost =
+            dayo::core::loadEffectGraph(sourceDirectory / "postprocess/lensflare/ikLensGhost/ikLensGhost.fxdayo");
+        ok &= check(std::ranges::any_of(ghost.passes,
+                                        [](const auto& pass) {
+                                            return pass.name == "BlurX" &&
+                                                   pass.type == dayo::core::EffectPassType::postprocess;
+                                        }),
                     "ikLensGhost defaults omitted FX pass types to postprocess");
         const auto previewEffect = dayo::core::loadEffectGraph(sourceDirectory / "renderer/Preview.fxdayo");
         ok &= check(previewEffect.passes.size() == 5 && !previewEffect.hlsl.empty(), "Preview fxdayo graph");
