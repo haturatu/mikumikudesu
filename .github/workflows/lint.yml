@@ -49,12 +49,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.x'
+          python-version: '3.14'
 
       - name: Install Gersemi
         run: |
           python -m venv "$RUNNER_TEMP/gersemi"
-          "$RUNNER_TEMP/gersemi/bin/pip" install --disable-pip-version-check gersemi==0.28.1
+          "$RUNNER_TEMP/gersemi/bin/pip" install --disable-pip-version-check --only-binary=:all: gersemi==0.28.1
 
       - name: Check C++ formatting
         run: find src tests -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \) -print0 | xargs -0 clang-format --dry-run --Werror
@@ -72,7 +72,11 @@ jobs:
         run: find scripts tests -type f -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
 
   clang-tidy:
-    name: clang-tidy
+    name: clang-tidy (${{ matrix.shard }}/${{ strategy.job-total }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
@@ -126,8 +130,20 @@ jobs:
         run: cmake --preset linux-debug -DCMAKE_PREFIX_PATH="$SDL3_PREFIX" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Run clang-tidy
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ strategy.job-total }}
         run: |
-          mapfile -t sources < <(find src tests -type f -name '*.cpp' -print)
+          # Distribute large translation units across runners first, breaking ties by path.
+          find src tests -type f -name '*.cpp' -printf '%s %p\0' |
+            LC_ALL=C sort -z -nr | cut -z -d ' ' -f2- > "$RUNNER_TEMP/sources"
+          mapfile -d '' -t files < "$RUNNER_TEMP/sources"
+          sources=()
+          for ((i = SHARD - 1; i < ${#files[@]}; i += SHARD_COUNT)); do
+            sources+=("${files[i]}")
+          done
+          echo "Checking ${#sources[@]} of ${#files[@]} translation units"
+          (( ${#sources[@]} > 0 )) || exit 1
           run-clang-tidy -p build/linux-debug -j "$(nproc)" \
             -header-filter '(^|/)(src|tests)/' \
             -warnings-as-errors '*' \

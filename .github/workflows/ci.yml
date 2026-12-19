@@ -252,6 +252,7 @@ jobs:
             -o Dir::Cache::archives="$RUNNER_TEMP/mikumikudesu-apt/" \
             -o APT::Keep-Downloaded-Packages=true \
             install --no-install-recommends -y \
+            ccache \
             ffmpeg \
             glslc \
             libavcodec-dev \
@@ -304,6 +305,14 @@ jobs:
             -DARGPARSE_BUILD_SAMPLES=OFF
           cmake --install "$RUNNER_TEMP/argparse-build" --prefix "$RUNNER_TEMP/argparse-prefix"
 
+      - name: Restore compiler cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-v2-${{ runner.os }}-GCC-linux-system-only-${{ github.sha }}
+          restore-keys: |
+            ccache-v2-${{ runner.os }}-GCC-linux-system-only-
+
       - name: Configure without FetchContent dependencies
         env:
           CC: gcc
@@ -312,6 +321,8 @@ jobs:
           cmake --preset linux-system-only
           -DCMAKE_PREFIX_PATH="$SDL3_PREFIX;$RUNNER_TEMP/argparse-prefix"
           -DDAYO_WARNINGS_AS_ERRORS=ON
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: cmake --build --preset linux-system-only --parallel
@@ -321,3 +332,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           LD_LIBRARY_PATH: ${{ github.workspace }}/.ci-deps/sdl3/lib
         run: xvfb-run -a -s '-screen 0 1280x1024x24' ctest --preset linux-system-only --output-on-failure --parallel "$(nproc)" -LE upstream
+
+      - name: Show compiler cache statistics
+        if: always()
+        run: ccache --show-stats
