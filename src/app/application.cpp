@@ -5112,7 +5112,7 @@ void Application::buildEditorUi() {
 
     if (debugWorkspace && ImGui::Begin(workspaceWindowName("Project tools", "legacy-project").c_str())) {
         ImGui::InputText(ui::label("Project file"), projectDestination_.data(), projectDestination_.size());
-        if (ImGui::Button(ui::label("Save Dayo 1.30 project")))
+        if (ImGui::Button(ui::label("Save Dayo 1.41 project")))
             saveProjectAsNow();
         if (!projectSaveStatus_.empty())
             ImGui::TextWrapped("%s", ui::tr(projectSaveStatus_.c_str()));

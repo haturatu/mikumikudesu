@@ -323,6 +323,25 @@ EffectVertexFormat vertexFormat(std::string_view value) {
     return EffectVertexFormat::r32g32b32Float;
 }
 
+std::uint8_t renderTargetWriteMask(const nlohmann::json& value) {
+    if (!value.is_string())
+        return 0x0FU;
+    const auto key = compactKey(value.get<std::string>());
+    if (key == "none")
+        return 0;
+    if (key == "red")
+        return 0x01U;
+    if (key == "green")
+        return 0x02U;
+    if (key == "blue")
+        return 0x04U;
+    if (key == "alpha")
+        return 0x08U;
+    if (key == "color")
+        return 0x07U;
+    return 0x0FU; // ALL and unknown names use the upstream default.
+}
+
 std::uint8_t colorWriteMask(const nlohmann::json& value) {
     if (value.is_number_unsigned())
         return static_cast<std::uint8_t>(value.get<std::uint32_t>() & 0x0FU);
@@ -388,7 +407,9 @@ EffectBlendAttachmentState blendAttachment(const nlohmann::json& value) {
     result.srcAlpha = blendString(value, {"srcBlendAlpha", "srcAlpha"});
     result.dstAlpha = blendString(value, {"destBlendAlpha", "dstAlpha"});
     result.alphaOp = blendString(value, {"blendOpAlpha", "alphaOp"});
-    if (const auto mask = value.find("colorWriteMask"); mask != value.end())
+    if (const auto upstreamMask = value.find("renderTargetWriteMask"); upstreamMask != value.end())
+        result.colorWriteMask = renderTargetWriteMask(*upstreamMask);
+    else if (const auto mask = value.find("colorWriteMask"); mask != value.end())
         result.colorWriteMask = colorWriteMask(*mask);
     validateBlendValue(result.srcColor, true, "srcBlend");
     validateBlendValue(result.dstColor, true, "destBlend");
@@ -731,7 +752,7 @@ EffectGraph loadEffectGraphFromText(const std::filesystem::path& path, std::stri
         for (const auto& value : *values) {
             EffectPass pass;
             pass.name = value.value("name", "");
-            const auto typeName = value.value("type", "");
+            const auto typeName = value.value("type", "postprocess");
             pass.type = passType(typeName);
             const auto typeKey = compactKey(typeName);
             if (typeKey == "copy")

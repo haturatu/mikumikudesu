@@ -796,6 +796,7 @@ int main() {
             ok &= check(contents.find("\"MikuMikuDayo\"") != std::string::npos &&
                             contents.find("\"cereal_class_version\": 3") != std::string::npos,
                         "official .dayo v3 JSON header");
+            ok &= check(contents.find("\"dayoVer\": 141") != std::string::npos, "MikuMikuDayo 1.41 writer version");
             ok &= check(contents.find("\"futureField\"") != std::string::npos,
                         "unknown upstream root field survives save");
             ok &= check(contents.find("\"futureSetting\"") != std::string::npos,

@@ -6,9 +6,9 @@ GNU/Linux 上で MMD のモデルやモーションを表示・編集するた�
 
 なので、**通常のモデル・モーション編集と Preview 描画を使えるようにし、FX や RT を使う経路は互換性と GPU の条件を確認しながら拡張する**形にしています。
 
-互換対象は MikuMikuDayo **1.30** です。必要な配布物はセットアップ時に取得し、アプリケーション自体のバージョン **0.1.0** と上流の互換対象バージョンは別々に管理しています。
+互換対象は MikuMikuDayo **1.41** です。必要な配布物はセットアップ時に取得し、アプリケーション自体のバージョン **0.1.0** と上流の互換対象バージョンは別々に管理しています。
 
-**注意:** すべてのエフェクトや描画結果が本家と一致するわけではありません。通常の作業には Preview レンダラを使用してください。Subayai / BDPT は GPU と FX の条件を満たす場合にのみ有効になります。詳細は[互換性と制限事項](docs/upstream-1.30.md)を参照してください。
+**注意:** すべてのエフェクトや描画結果が本家と一致するわけではありません。通常の作業には Preview レンダラを使用してください。Subayai / BDPT は GPU と FX の条件を満たす場合にのみ有効になります。詳細は[互換性と制限事項](docs/upstream-1.41.md)を参照してください。
 
 ## 必要環境
 
@@ -48,7 +48,7 @@ AMD 以外の GPU では、使用する GPU に対応する Vulkan ドライバ�
 
 ### ソースの取得と初期設定
 
-submodule と、互換性の基準にしている上流 1.30 のアセットを用意します。
+submodule と、互換性の基準にしている上流 1.41 のアセットを用意します。
 
 ```sh
 git clone --recurse-submodules https://github.com/haturatu/mikumikudesu.git
@@ -56,7 +56,7 @@ cd mikumikudesu
 make setup
 ```
 
-`make setup` は `external/libmmd` を初期化し、`deps/mikumikudayo.lock` に固定された MikuMikuDayo 1.30 の Release ZIP を取得・検証して `MikuMikuDayo/` に展開します。ZIP は `.cache/mikumikudayo/` から再利用できます。すでに clone した作業ツリーでは、`git submodule update --init --recursive` で submodule を更新できます。 現在のlibmmd固定バージョンは [v0.3.0](https://github.com/haturatu/libmmd/releases/tag/v0.3.0) です。
+`make setup` は `external/libmmd` を初期化し、`deps/mikumikudayo.lock` に固定された MikuMikuDayo 1.41 の Release ZIP を取得・検証して `MikuMikuDayo/` に展開します。ZIP は `.cache/mikumikudayo/` から再利用できます。すでに clone した作業ツリーでは、`git submodule update --init --recursive` で submodule を更新できます。 現在のlibmmd固定バージョンは [v0.3.0](https://github.com/haturatu/libmmd/releases/tag/v0.3.0) です。
 
 **注記:** `make` および `make build` は MikuMikuDayo の配布物を取得しません。初回は先に `make setup` を実行してください。
 
@@ -251,7 +251,7 @@ Subayai / BDPT では、FX graph が必要とする機能、GPU の Vulkan capab
 ./build/linux-debug/mikumikudesu --renderer subayai --asset /path/to/model.pmx
 ```
 
-`--probe` で GPU の機能情報を確認できます。互換性の詳細と未検証事項は[1.30 互換性](docs/upstream-1.30.md)に記載しています。
+`--probe` で GPU の機能情報を確認できます。互換性の詳細と未検証事項は[1.41 互換性](docs/upstream-1.41.md)に記載しています。
 
 ## コマンドライン
 
@@ -399,12 +399,12 @@ BOLT の出力は `mikumikudesu.bolt` です。有効時の install はこの最
 
 2026-08-24 に AMD Ryzen 5 PRO 3500U / Radeon Vega 8 / Mesa RADV 26.1.7 で、Preview の描画、VMD・PMX と Bullet の処理、画像読込、動画・音声、`.dayo` の保存・再読込を確認しています。この環境は Vulkan RT feature を備えていないため、Subayai / BDPT の GPU 実行結果は検証していません。
 
-この結果は記載した環境・日時のものです。現在の実装状況や GPU 機能の判断には `--probe` と[互換性資料](docs/upstream-1.30.md)を参照してください。
+この結果は記載した環境・日時のものです。現在の実装状況や GPU 機能の判断には `--probe` と[互換性資料](docs/upstream-1.41.md)を参照してください。
 
 ## ライセンス
 
 本プロジェクトのソースコードは [MIT License](LICENSE) です。
 
-MikuMikuDayo 1.30 の配布物は[公式リリース](https://github.com/pennennennennennenem/MikuMikuDayo/releases/tag/MikuMikuDayo130)から取得します。配布物の取得には `scripts/fetch-mikumikudayo.py` を使用し、`deps/mikumikudayo-runtime.manifest` の内容を install と共有します。再配布する場合は、上流配布物とそのサードパーティライブラリのライセンス表示を保持してください。
+MikuMikuDayo 1.41 の配布物は[公式リリース](https://github.com/pennennennennennenem/MikuMikuDayo/releases/tag/MikuMikuDayo141)から取得します。配布物の取得には `scripts/fetch-mikumikudayo.py` を使用し、`deps/mikumikudayo-runtime.manifest` の内容を install と共有します。再配布する場合は、上流配布物とそのサードパーティライブラリのライセンス表示を保持してください。
 
 モデル、モーション、テクスチャ、音声などの素材には、本プロジェクトのライセンスとは別に、それぞれの利用条件が適用されます。
