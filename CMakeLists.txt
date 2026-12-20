@@ -886,6 +886,19 @@ elseif(DAYO_FETCH_DEPENDENCIES)
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
   )
   FetchContent_MakeAvailable(jsonnet_source)
+  # Jsonnet publishes its bundled JSON headers to consumers. Treat them as third-party code.
+  if(TARGET nlohmann_json AND NOT USE_SYSTEM_JSON)
+    set_property(TARGET nlohmann_json PROPERTY SYSTEM TRUE)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+      # The bundled version includes ciso646, which emits a preprocessor warning in C++20.
+      set_source_files_properties(
+        src/app/application.cpp
+        src/app/render_service.cpp
+        src/app/rpc_server.cpp
+        PROPERTIES COMPILE_OPTIONS "-Wno-cpp"
+      )
+    endif()
+  endif()
   if(BUILD_TESTING)
     set_property(TEST regression_test DIRECTORY "${jsonnet_source_SOURCE_DIR}/test_suite" PROPERTY DISABLED TRUE)
   endif()
@@ -950,6 +963,8 @@ target_compile_definitions(dayo_core PUBLIC DAYO_HAS_OPENEXR=${DAYO_HAS_OPENEXR}
 add_executable(
   mikumikudesu
   src/app/application.cpp
+  src/app/render_service.cpp
+  src/app/rpc_server.cpp
   src/app/asset_management.cpp
   src/app/scene_panel.cpp
   src/app/audio_export_command.cpp
@@ -1216,6 +1231,13 @@ if(BUILD_TESTING)
   add_test(NAME cli COMMAND dayo_cli_tests)
   add_test(NAME cli_help COMMAND mikumikudesu --help)
   add_test(NAME cli_version COMMAND mikumikudesu --version)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(
+      NAME renderer_api
+      COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_SOURCE_DIR}/tests/renderer_api_tests.py" $<TARGET_FILE:mikumikudesu>
+    )
+    set_tests_properties(renderer_api PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+  endif()
   add_test(NAME fx_linker COMMAND dayo_fx_linker_tests)
   add_test(NAME fx_semantic COMMAND dayo_fx_semantic_tests)
   add_test(NAME fx_executor COMMAND dayo_fx_executor_tests)
@@ -1328,3 +1350,8 @@ message(STATUS "libmmd physics API: enabled; runtime physics: ${DAYO_ENABLE_PHYS
 message(STATUS "cereal detected: ${cereal_FOUND}")
 message(STATUS "DirectXTex detected: ${directxtex_FOUND}")
 message(STATUS "Jsonnet effects: ${DAYO_HAS_JSONNET}")
+
+option(DAYO_BUILD_API_GATEWAY "Build the standalone Oat++ renderer gateway" OFF)
+if(DAYO_BUILD_API_GATEWAY)
+  add_subdirectory(src/gateway)
+endif()

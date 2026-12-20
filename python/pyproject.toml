@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mikumikudesu"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Local renderer client and optional MCP adapter"
+
+[project.optional-dependencies]
+test = ["websockets>=14,<17", "openapi-spec-validator>=0.7,<0.9"]
+mcp = ["mcp>=1.9,<2"]
+
+[project.scripts]
+dayo-api = "mikumikudesu.__main__:main"

@@ -52,6 +52,7 @@ namespace dayo::app {
 
 class Application { // NOLINT(clang-analyzer-optin.performance.Padding)
     friend struct ApplicationCacheTestAccess;
+    friend class RenderService;
 
   public:
     explicit Application(Options options);
@@ -102,7 +103,7 @@ class Application { // NOLINT(clang-analyzer-optin.performance.Padding)
     void resetProjectRuntimeState();
     [[nodiscard]] core::DayoProject currentProject() const;
     void loadEffectAsset(const std::filesystem::path& path, std::optional<core::ModelId> owner, bool enabled = true);
-    void handleAsset(const std::filesystem::path& path);
+    void handleAsset(const std::filesystem::path& path, bool propagate = false);
     void loadAudioSource(const std::filesystem::path& path);
     void loadBackgroundVideo(const std::filesystem::path& path, bool visible = true);
     void setVideoVisible(bool visible);

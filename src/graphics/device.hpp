@@ -52,6 +52,7 @@ struct DeviceCapabilities {
     std::uint32_t apiVersion{};
     bool discreteGpu{};
     bool swapchain{};
+    bool offscreenOnly{};
     bool timelineSemaphore{};
     bool bufferDeviceAddress{};
     bool descriptorIndexing{};
@@ -67,7 +68,7 @@ struct DeviceCapabilities {
     bool nativeBdpt{};
 
     [[nodiscard]] bool supportsPreview() const noexcept {
-        return swapchain;
+        return swapchain || offscreenOnly;
     }
     [[nodiscard]] bool hardwareSupportsSubayai() const noexcept {
         return supportsPreview() && bufferDeviceAddress && descriptorIndexing && accelerationStructure && rayQuery &&

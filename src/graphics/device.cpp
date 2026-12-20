@@ -39,7 +39,7 @@ std::string DeviceCapabilities::missingHardwareFeatures(RendererKind renderer) c
             output << ", ";
         output << feature;
     };
-    if (!swapchain)
+    if (!swapchain && !offscreenOnly)
         add("VK_KHR_swapchain");
     if (renderer != RendererKind::preview) {
         if (!bufferDeviceAddress)

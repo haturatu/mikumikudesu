@@ -20,6 +20,8 @@ namespace {
 struct RawCliOptions {
     bool probe{};
     bool hidden{};
+    bool headless{};
+    std::optional<std::string> rpcSocket;
     bool validation{true};
     bool asyncCompute{};
     std::string renderer{"preview"};
@@ -123,6 +125,12 @@ Options normalizeOptions(const RawCliOptions& raw) {
     Options options;
     options.probeOnly = raw.probe;
     options.hidden = raw.hidden;
+    options.headless = raw.headless;
+    options.rpcSocket = pathOption(raw.rpcSocket);
+    if (raw.rpcSocket && (raw.rpcSocket->empty() || raw.probe || raw.exportVideo || raw.exportM4a))
+        throw std::invalid_argument("--rpc-socket requires a path and cannot be used with one-shot exports or probe");
+    if (raw.headless && !raw.rpcSocket && !raw.probe && !raw.exportVideo && !raw.frames)
+        throw std::invalid_argument("--headless requires --rpc-socket, --probe, --frames or --export-video");
     options.validation = raw.validation;
     options.vulkan.asyncCompute = raw.asyncCompute;
     options.renderer = rendererKind(raw.renderer);
@@ -209,6 +217,8 @@ Options normalizeOptions(const RawCliOptions& raw) {
 RawCliOptions extractOptions(const argparse::ArgumentParser& program) {
     RawCliOptions raw;
     raw.probe = program.get<bool>("--probe");
+    raw.headless = program.get<bool>("--headless");
+    raw.rpcSocket = present<std::string>(program, "--rpc-socket");
     raw.hidden = program.get<bool>("--hidden");
     raw.validation = !program.get<bool>("--no-validation");
     raw.asyncCompute = program.get<bool>("--async-compute");
@@ -244,6 +254,8 @@ void configureParser(ConfiguredParser& parser) {
     program.add_description("Native MikuMikuDance-compatible editor and renderer");
 
     program.add_argument("--probe").flag().help("Print renderer/device capabilities and exit");
+    program.add_argument("--headless").flag().help("Use offscreen Vulkan without a display");
+    parser.addValueArgument("--rpc-socket").metavar("PATH").help("Serve local JSON-RPC on a private Unix socket");
     program.add_argument("--hidden").flag().help("Create the application window hidden");
     program.add_argument("--no-validation").flag().help("Disable Vulkan validation");
     program.add_argument("--async-compute")

@@ -38,6 +38,8 @@ struct VideoExportOptions {
 struct Options {
     bool probeOnly{};
     bool hidden{};
+    bool headless{};
+    std::optional<std::filesystem::path> rpcSocket;
     bool validation{true};
     graphics::VulkanOptions vulkan;
     std::optional<std::uint64_t> frameLimit;

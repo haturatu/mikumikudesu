@@ -1,7 +1,10 @@
 #include "app/application.hpp"
+#include "app/output_sampling.hpp"
 #include "app/preview_conversion.hpp"
 #include "app/preview_evaluation.hpp"
 #include "app/preview_focus.hpp"
+#include "app/render_service.hpp"
+#include "app/rpc_server.hpp"
 #include "app/viewport_navigation.hpp"
 #include <deque>
 
@@ -65,17 +68,6 @@ void applyVideoAspectPreset(int preset, std::uint32_t& width, std::uint32_t& hei
         width = selected[0];
         height = selected[1];
     }
-}
-
-float halton(std::uint32_t index, std::uint32_t base) noexcept {
-    float result = 0.0F;
-    float fraction = 1.0F / static_cast<float>(base);
-    while (index != 0) {
-        result += static_cast<float>(index % base) * fraction;
-        index /= base;
-        fraction /= static_cast<float>(base);
-    }
-    return result;
 }
 
 void drawMorphWeightControl(float& value, const std::optional<core::fx::FxMorphControllerUi>& metadata) {
@@ -159,21 +151,6 @@ bool hasLoadedTexture(const std::vector<core::ImageRgba8>& textures, std::int32_
         return false;
     const auto pixelCount = width * height;
     return pixelCount <= std::numeric_limits<std::size_t>::max() / 4U && texture.pixels.size() == pixelCount * 4U;
-}
-
-std::uint64_t videoOutputFrameCount(std::uint64_t firstFrame, std::uint64_t lastFrame, double sourceFps,
-                                    double outputFps) {
-    const auto intervals = static_cast<double>(lastFrame - firstFrame) * outputFps / sourceFps;
-    if (!std::isfinite(intervals) || intervals > static_cast<double>(std::numeric_limits<std::uint64_t>::max() - 1U)) {
-        throw std::invalid_argument("video frame range produces too many output frames");
-    }
-    return static_cast<std::uint64_t>(std::ceil(std::max(intervals, 0.0) - 1e-9)) + 1U;
-}
-
-float videoSourceFrame(std::uint64_t outputFrame, std::uint64_t firstFrame, std::uint64_t lastFrame, double sourceFps,
-                       double outputFps) noexcept {
-    const auto value = static_cast<double>(firstFrame) + static_cast<double>(outputFrame) * sourceFps / outputFps;
-    return static_cast<float>(std::min(static_cast<double>(lastFrame), value));
 }
 
 std::uint64_t environmentFileVersion(const std::filesystem::path& path) noexcept {
@@ -1068,6 +1045,7 @@ int Application::run() {
     }
     platform::WindowOptions windowOptions;
     windowOptions.title = "mikumikudesu — SDL3 + Vulkan";
+    windowOptions.headless = options_.headless;
     windowOptions.hidden = options_.hidden || options_.probeOnly || options_.videoExport.has_value();
     auto window = platform::createWindow(windowOptions);
     auto device = graphics::createVulkanDevice(*window, options_.validation, options_.vulkan);
@@ -1121,12 +1099,30 @@ int Application::run() {
         return runVideoExport();
     }
 
+    RenderService service(*this);
+    std::optional<RpcServer> rpc;
+    if (options_.rpcSocket) {
+        rpc.emplace(*options_.rpcSocket);
+        playing_ = false;
+        log::info("Renderer RPC listening at ", options_.rpcSocket->string());
+    }
     bool running = true;
     std::uint64_t frameCount = 0;
     auto previousTick = std::chrono::steady_clock::now();
     while (running) {
-        processAssetRequests();
+        if (rpc) {
+            rpc->poll([&service](std::string_view method, const nlohmann::json& params) {
+                return service.call(method, params);
+            });
+            if (service.stopping())
+                break;
+        }
+        if (!service.busy())
+            processAssetRequests();
         for (const auto& event : window->pollEvents()) {
+            if (service.busy() && event.type != platform::WindowEvent::Type::quit &&
+                event.type != platform::WindowEvent::Type::resized)
+                continue;
             switch (event.type) {
             case platform::WindowEvent::Type::quit:
                 running = false;
@@ -1170,6 +1166,16 @@ int Application::run() {
         }
         if (!running)
             break;
+        if (service.busy()) {
+            service.advance();
+            previousTick = std::chrono::steady_clock::now();
+            continue;
+        }
+        if (options_.headless && rpc && !options_.frameLimit && !playing_) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(4));
+            previousTick = std::chrono::steady_clock::now();
+            continue;
+        }
         if (window->minimized() || window->pixelWidth() == 0 || window->pixelHeight() == 0) {
             std::this_thread::sleep_for(std::chrono::milliseconds(16));
             continue;
@@ -1311,15 +1317,20 @@ int Application::run() {
             if (videoFrame != uploadedVideoFrame_)
                 refreshVideoFrame();
         }
-        device->beginUiFrame();
-        buildUi();
+        if (!options_.headless) {
+            device->beginUiFrame();
+            buildUi();
+        }
         if (playing_ && !nativePlaybackWasActive_)
             nativeOnStartPending_ = true;
         nativePlaybackWasActive_ = playing_;
         frameProfiler_.addDrawStats(animatedVertexCount_, static_cast<std::uint64_t>(animatedDraws_.size()));
         {
             auto render = frameProfiler_.measure(core::ProfileSection::render);
-            device->renderFrame();
+            if (options_.headless)
+                static_cast<void>(device->renderToImage({window->pixelWidth(), window->pixelHeight()}));
+            else
+                device->renderFrame();
             frameProfiler_.setGpuNanoseconds(device->previewGpuNanoseconds());
             const auto timings = device->previewPassTimings();
             frameProfiler_.setGpuPassNanoseconds(
@@ -1711,7 +1722,7 @@ void Application::loadEffectAsset(const std::filesystem::path& path, std::option
     }
 }
 
-void Application::handleAsset(const std::filesystem::path& path) {
+void Application::handleAsset(const std::filesystem::path& path, bool propagate) {
     const auto kind = core::classifyAsset(path);
     if (kind == core::AssetKind::unknown) {
         lastAsset_ = ui::Message("Unsupported asset: {0}", {path.string()});
@@ -2009,6 +2020,8 @@ void Application::handleAsset(const std::filesystem::path& path) {
                                      {path.filename().string(), std::to_string(project.assets.size())});
             log::info("Loaded project: ", lastAsset_);
         } catch (const std::exception& exception) {
+            if (propagate)
+                throw;
             lastAsset_ = ui::Message("Project error: {0}", {exception.what()});
             log::warn(lastAsset_);
         }

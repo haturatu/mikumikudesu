@@ -16,6 +16,7 @@ struct WindowOptions {
     std::uint32_t width{1280};
     std::uint32_t height{720};
     bool hidden{};
+    bool headless{};
 };
 
 struct WindowEvent {
