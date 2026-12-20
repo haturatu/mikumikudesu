@@ -255,6 +255,8 @@ Subayai / BDPT では、FX graph が必要とする機能、GPU の Vulkan capab
 
 ## コマンドライン
 
+起動中のアプリケーションを Python、JSON-RPC、REST、WebSocket、MCP から操作する方法は、[レンダラー API](docs/renderer-api.md) を参照してください。
+
 GUI で確認するだけでなく、決まった条件で画像・動画を書き出したり、自動テストから起動したりする場合は CLI が便利です。
 
 オプション一覧は次のとおりです。`PATH`、`N`、`KBPS` などは指定する値を表し、そのまま入力する文字列ではありません。
