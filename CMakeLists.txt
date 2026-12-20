@@ -1350,3 +1350,8 @@ message(STATUS "libmmd physics API: enabled; runtime physics: ${DAYO_ENABLE_PHYS
 message(STATUS "cereal detected: ${cereal_FOUND}")
 message(STATUS "DirectXTex detected: ${directxtex_FOUND}")
 message(STATUS "Jsonnet effects: ${DAYO_HAS_JSONNET}")
+
+option(DAYO_BUILD_API_GATEWAY "Build the standalone Oat++ renderer gateway" OFF)
+if(DAYO_BUILD_API_GATEWAY)
+  add_subdirectory(src/gateway)
+endif()
