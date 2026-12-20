@@ -76,15 +76,19 @@ Unix ドメインのストリームソケットを使用します。[JSON-RPC 2.
 
 ## REST、WebSocket、MCP
 
-仮想環境に追加パッケージをインストールします。
+Linux で独立した Oat++ ゲートウェイを起動します。単体ビルドには CMake 3.25 以降、C++20 コンパイラー、Ninja、nlohmann/json（Ubuntu では `nlohmann-json3-dev`）が必要です。初回構成時に Oat++、oatpp-swagger、oatpp-websocket を取得します。レンダラーと一緒にビルドする場合は、ルートの CMake に `-DDAYO_BUILD_API_GATEWAY=ON` を指定します。既定では無効です。
 
 ```bash
-python -m pip install './python[web,mcp]'
-export DAYO_API_TOKEN="$(python -c 'import secrets; print(secrets.token_hex(32))')"
-dayo-api web --port 8765
+cmake -S src/gateway -B build/gateway -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/gateway --target dayo-gateway
+export DAYO_SOCKET="$XDG_RUNTIME_DIR/mikumikudesu.sock"
+export DAYO_API_TOKEN="$(openssl rand -hex 32)"
+build/gateway/dayo-gateway --port 8765
 ```
 
-ゲートウェイは 127.0.0.1 で待ち受けます。HTTP と WebSocket の両方で `Authorization: Bearer <token>` が必要です。トークンを知るクライアントは全操作を実行できます。外部ネットワークに公開しないでください。
+ゲートウェイは 127.0.0.1 で待ち受けます。[Swagger UI](http://127.0.0.1:8765/docs) と付属ファイル、[OpenAPI 仕様](http://127.0.0.1:8765/openapi.json) は認証なしで閲覧できます。JavaScript と CSS はローカルから配信します。操作するには Swagger UI の「Authorize」にトークンだけを入力します。
+
+REST、`POST /rpc`、WebSocket の接続には `Authorization: Bearer <token>` が必要です。トークンには空白を含まない印字可能な ASCII 文字を 32 文字以上使用します。トークンを知るクライアントはファイルの読み書きやシーンの破棄ができます。外部ネットワークに公開しないでください。`server.shutdown` は Unix ソケットからのみ実行できます。
 
 ```bash
 curl -H "Authorization: Bearer $DAYO_API_TOKEN" http://127.0.0.1:8765/v1/renderer/capabilities
@@ -92,9 +96,11 @@ curl -H "Authorization: Bearer $DAYO_API_TOKEN" -H 'Content-Type: application/js
   -d '{"frame":0,"output":"/tmp/frame.png"}' http://127.0.0.1:8765/v1/render/frame
 ```
 
-- `POST /v1/{グループ}/{操作}` の本文に引数を渡します。出力受付は HTTP 202 です。`GET /v1/jobs/{id}` と `DELETE /v1/jobs/{id}` で進捗確認とキャンセルができます。
+- [OpenAPI 仕様](generated/openapi.json) に記載された `POST /v1/{グループ}/{操作}` の本文に引数を渡します。出力受付は HTTP 202 です。`GET /v1/jobs/{id}` と `DELETE /v1/jobs/{id}` で進捗確認とキャンセルができます。
+- `POST /rpc` には ID 付きの単一 JSON-RPC 2.0 要求を送ります。
 - `ws://127.0.0.1:8765/v1/ws` には ID 付きの単一 JSON-RPC 要求を送ります。`job.watch` に `jobId` を指定すると `job.progress` 通知と最終応答が届きます。監視中のキャンセルには別接続を使用します。
-- MCP クライアントの起動コマンドを `dayo-api --socket /absolute/path/to/api.sock mcp` に設定します。stdio で renderer_capabilities、scene_load、render_frame、job_status、renderer_command を提供します。レンダラー本体のログは MCP の接続に混ざりません。
+
+Python CLI を使う場合は `dayo-gateway` を PATH に追加すると、従来の `dayo-api web --port 8765` でも起動できます。MCP には引き続き Python の FastMCP を使います。仮想環境で `python -m pip install './python[mcp]'` を実行し、MCP クライアントの起動コマンドを `dayo-api --socket /absolute/path/to/api.sock mcp` に設定します。stdio で renderer_capabilities、scene_load、render_frame、job_status、renderer_command を提供します。レンダラー本体のログは MCP の接続に混ざりません。
 
 ## 分散レンダリング
 
@@ -110,4 +116,7 @@ dayo-api distribute --worker /run/user/1000/a.sock --worker /run/user/1000/b.soc
 ## テスト
 
 `ctest --test-dir build/linux-release -R '^renderer_api$' --output-on-failure` で実際の Vulkan デバイスを使うテストを実行できます。
-追加の接続テストは、同一ホストに FFmpeg 対応の使い捨てワーカーを 2 個起動し、`DAYO_SOCKET` と `DAYO_WORKER` にそれぞれのソケットを設定してから `python tests/renderer_adapter_tests.py` を実行します。
+
+GPU を使わずにゲートウェイを検証するには、仮想環境で `python -m pip install './python[mcp,test]'` を実行してから上記の単体ビルドを構成し、`ctest --test-dir build/gateway --output-on-failure` を実行します。REST の仕様を変更した場合は `build/gateway/dayo-gateway --openapi > docs/generated/openapi.json` で仕様を更新し、`openapi-spec-validator docs/generated/openapi.json` で検証します。
+
+追加の接続テストは、`DAYO_GATEWAY` にビルドした実行ファイルのパスを指定し、同一ホストに FFmpeg 対応の使い捨てワーカーを 2 個起動し、`DAYO_SOCKET` と `DAYO_WORKER` にそれぞれのソケットを設定してから `python tests/renderer_adapter_tests.py` を実行します。

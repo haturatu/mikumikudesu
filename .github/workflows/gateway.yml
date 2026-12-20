@@ -1,0 +1,54 @@
+name: Renderer gateway
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/gateway.yml
+      - CMakeLists.txt
+      - src/gateway/**
+      - src/app/render_service.cpp
+      - src/app/rpc_server.cpp
+      - tests/gateway_tests.py
+      - docs/generated/openapi.json
+      - python/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/gateway.yml
+      - CMakeLists.txt
+      - src/gateway/**
+      - src/app/render_service.cpp
+      - src/app/rpc_server.cpp
+      - tests/gateway_tests.py
+      - docs/generated/openapi.json
+      - python/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build nlohmann-json3-dev
+          python -m pip install './python[test]'
+      - name: Build standalone gateway
+        run: |
+          cmake -S src/gateway -B build/gateway -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(command -v python)"
+          cmake --build build/gateway --target dayo-gateway --parallel 3
+      - name: Check REST, Swagger UI, WebSocket and OpenAPI snapshot
+        run: |
+          ctest --test-dir build/gateway --no-tests=error --output-on-failure
+          openapi-spec-validator docs/generated/openapi.json
