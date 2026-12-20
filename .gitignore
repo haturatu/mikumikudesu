@@ -31,3 +31,8 @@ assets/models/*/model/
 *~
 .DS_Store
 imgui.ini
+
+# Python renderer SDK
+__pycache__/
+*.egg-info/
+/python/build/
