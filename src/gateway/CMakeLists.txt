@@ -56,3 +56,16 @@ add_custom_command(
 )
 install(TARGETS dayo-gateway RUNTIME DESTINATION bin)
 install(FILES ${assets} DESTINATION share/mikumikudesu/swagger)
+
+if(BUILD_TESTING)
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(Python3_Interpreter_FOUND)
+    add_test(
+      NAME gateway_contract
+      COMMAND
+        "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/gateway_tests.py"
+        $<TARGET_FILE:dayo-gateway>
+    )
+    set_tests_properties(gateway_contract PROPERTIES TIMEOUT 60)
+  endif()
+endif()

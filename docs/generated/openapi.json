@@ -1,0 +1,2993 @@
+{
+  "components": {
+    "schemas": {
+      "BoneDto": {
+        "properties": {
+          "frame": {
+            "description": "Zero-based source frame.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modelId": {
+            "description": "Defaults to the selected model when applicable.",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "physics": {
+            "default": true,
+            "type": "boolean"
+          },
+          "rotation": {
+            "description": "Quaternion in xyzw order.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "translation": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "translation",
+          "rotation"
+        ],
+        "type": "object"
+      },
+      "CameraDto": {
+        "properties": {
+          "distance": {
+            "format": "double",
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "fov": {
+            "description": "Vertical field of view in degrees, 1–179.",
+            "format": "double",
+            "maximum": 179,
+            "minimum": 1,
+            "type": "number"
+          },
+          "perspective": {
+            "type": "boolean"
+          },
+          "pitch": {
+            "description": "Radians.",
+            "format": "double",
+            "type": "number"
+          },
+          "position": {
+            "description": "Camera location in normalized scene coordinates.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "target": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "yaw": {
+            "description": "Radians.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "CameraStateDto": {
+        "properties": {
+          "distance": {
+            "format": "double",
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "fov": {
+            "description": "Vertical field of view in degrees, 1–179.",
+            "format": "double",
+            "maximum": 179,
+            "minimum": 1,
+            "type": "number"
+          },
+          "perspective": {
+            "type": "boolean"
+          },
+          "pitch": {
+            "description": "Radians.",
+            "format": "double",
+            "type": "number"
+          },
+          "target": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "yaw": {
+            "description": "Radians.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "target",
+          "distance",
+          "pitch",
+          "yaw",
+          "fov",
+          "perspective"
+        ],
+        "type": "object"
+      },
+      "CapabilitiesDto": {
+        "properties": {
+          "acceleration_structure": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "string"
+          },
+          "bdpt": {
+            "type": "boolean"
+          },
+          "bdpt_hardware": {
+            "type": "boolean"
+          },
+          "buffer_device_address": {
+            "type": "boolean"
+          },
+          "busy": {
+            "type": "boolean"
+          },
+          "descriptor_indexing": {
+            "type": "boolean"
+          },
+          "driver": {
+            "type": "string"
+          },
+          "fragment_shader_barycentric": {
+            "type": "boolean"
+          },
+          "gpu": {
+            "type": "string"
+          },
+          "headless": {
+            "type": "boolean"
+          },
+          "max_uniform_buffer_range": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "ray_query": {
+            "type": "boolean"
+          },
+          "ray_tracing_pipeline": {
+            "type": "boolean"
+          },
+          "requested": {
+            "type": "string"
+          },
+          "subayai": {
+            "type": "boolean"
+          },
+          "subayai_hardware": {
+            "type": "boolean"
+          },
+          "timeline_semaphore": {
+            "type": "boolean"
+          },
+          "vendor_id": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vulkan_api": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "requested",
+          "busy",
+          "headless",
+          "gpu",
+          "driver"
+        ],
+        "type": "object"
+      },
+      "ConfigureDto": {
+        "properties": {
+          "exposure": {
+            "format": "double",
+            "maximum": 16,
+            "minimum": -16,
+            "type": "number"
+          },
+          "quality": {
+            "enum": [
+              "auto",
+              "performance",
+              "balanced",
+              "high"
+            ],
+            "type": "string"
+          },
+          "samples": {
+            "description": "1–64. Defaults to the renderer setting.",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "EffectDto": {
+        "properties": {
+          "modelId": {
+            "description": "Defaults to the selected model when applicable.",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "ErrorDto": {
+        "properties": {
+          "code": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "error"
+        ],
+        "type": "object"
+      },
+      "FrameDto": {
+        "properties": {
+          "allowFallback": {
+            "default": false,
+            "type": "boolean"
+          },
+          "format": {
+            "default": "png",
+            "enum": [
+              "png",
+              "ppm",
+              "exr",
+              "rgba"
+            ],
+            "type": "string"
+          },
+          "frame": {
+            "description": "Zero-based source frame.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "height": {
+            "default": 1080,
+            "description": "Pixels, 1–8192.",
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "output": {
+            "description": "Renderer-local file or sequence directory.",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "type": "boolean"
+          },
+          "preroll": {
+            "default": true,
+            "description": "Simulate physics from frame zero.",
+            "type": "boolean"
+          },
+          "samples": {
+            "description": "1–64. Defaults to the renderer setting.",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "default": 1920,
+            "description": "Pixels, 1–8192. The complete image may contain at most 33,554,432 pixels.",
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "type": "object"
+      },
+      "JobDto": {
+        "properties": {
+          "completed": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "output": {
+            "description": "Renderer-local file or sequence directory.",
+            "type": "string"
+          },
+          "renderer": {
+            "enum": [
+              "preview",
+              "subayai",
+              "bdpt"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jobId",
+          "status",
+          "completed",
+          "total",
+          "output",
+          "renderer"
+        ],
+        "type": "object"
+      },
+      "JobIdDto": {
+        "properties": {
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      },
+      "LightDto": {
+        "properties": {
+          "color": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "direction": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "frame": {
+            "description": "Zero-based source frame.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ModelDto": {
+        "properties": {
+          "id": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "path"
+        ],
+        "type": "object"
+      },
+      "ModelIdDto": {
+        "properties": {
+          "id": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "ModelTargetDto": {
+        "properties": {
+          "modelId": {
+            "description": "Defaults to the selected model when applicable.",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "MorphDto": {
+        "properties": {
+          "frame": {
+            "description": "Zero-based source frame.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modelId": {
+            "description": "Defaults to the selected model when applicable.",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "weight"
+        ],
+        "type": "object"
+      },
+      "MotionDto": {
+        "properties": {
+          "modelId": {
+            "description": "Defaults to the selected model when applicable.",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          },
+          "replace": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "PathDto": {
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "RendererDto": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "available",
+          "missing"
+        ],
+        "type": "object"
+      },
+      "RendererSelectDto": {
+        "properties": {
+          "allowFallback": {
+            "default": false,
+            "type": "boolean"
+          },
+          "renderer": {
+            "enum": [
+              "preview",
+              "subayai",
+              "bdpt"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "renderer"
+        ],
+        "type": "object"
+      },
+      "SaveDto": {
+        "properties": {
+          "overwrite": {
+            "default": false,
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "SeekDto": {
+        "properties": {
+          "frame": {
+            "description": "Zero-based source frame.",
+            "format": "double",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame"
+        ],
+        "type": "object"
+      },
+      "SequenceDto": {
+        "properties": {
+          "allowFallback": {
+            "default": false,
+            "type": "boolean"
+          },
+          "first": {
+            "description": "First source frame, inclusive.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "default": "png",
+            "enum": [
+              "png",
+              "ppm",
+              "exr"
+            ],
+            "type": "string"
+          },
+          "height": {
+            "default": 1080,
+            "description": "Pixels, 1–8192.",
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "last": {
+            "description": "Last source frame, inclusive. Must be at least first.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "output": {
+            "description": "Renderer-local file or sequence directory.",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "type": "boolean"
+          },
+          "preroll": {
+            "default": true,
+            "description": "Simulate physics from frame zero.",
+            "type": "boolean"
+          },
+          "samples": {
+            "description": "1–64. Defaults to the renderer setting.",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "default": 1920,
+            "description": "Pixels, 1–8192. The complete image may contain at most 33,554,432 pixels.",
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "first",
+          "last"
+        ],
+        "type": "object"
+      },
+      "SettingsDto": {
+        "properties": {
+          "exposure": {
+            "format": "double",
+            "maximum": 16,
+            "minimum": -16,
+            "type": "number"
+          },
+          "samples": {
+            "description": "1–64. Defaults to the renderer setting.",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "samples",
+          "exposure"
+        ],
+        "type": "object"
+      },
+      "TimelineDto": {
+        "properties": {
+          "duration": {
+            "format": "double",
+            "type": "number"
+          },
+          "fps": {
+            "description": "Frames per second, 1–240. Defaults to the source rate.",
+            "format": "double",
+            "type": "number"
+          },
+          "frame": {
+            "description": "Zero-based source frame.",
+            "format": "double",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "playing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "frame",
+          "playing",
+          "fps",
+          "duration"
+        ],
+        "type": "object"
+      },
+      "VideoDto": {
+        "properties": {
+          "allowFallback": {
+            "default": false,
+            "type": "boolean"
+          },
+          "codec": {
+            "default": "h264",
+            "enum": [
+              "h264",
+              "h265",
+              "av1"
+            ],
+            "type": "string"
+          },
+          "first": {
+            "description": "First source frame, inclusive.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fps": {
+            "description": "Frames per second, 1–240. Defaults to the source rate.",
+            "format": "double",
+            "maximum": 240,
+            "minimum": 1,
+            "type": "number"
+          },
+          "height": {
+            "default": 1080,
+            "description": "Pixels, 1–8192.",
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "last": {
+            "description": "Last source frame, inclusive. Must be at least first.",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "output": {
+            "description": "Renderer-local file or sequence directory.",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "type": "boolean"
+          },
+          "preroll": {
+            "default": true,
+            "description": "Simulate physics from frame zero.",
+            "type": "boolean"
+          },
+          "samples": {
+            "description": "1–64. Defaults to the renderer setting.",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "default": 1920,
+            "description": "Pixels, 1–8192. The complete image may contain at most 33,554,432 pixels.",
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "first",
+          "last"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "mikumikudesu Renderer API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/bone/setTransform": {
+      "post": {
+        "operationId": "boneSetTransform",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoneDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Insert a bone key",
+        "tags": [
+          "bone"
+        ]
+      }
+    },
+    "/v1/camera/get": {
+      "post": {
+        "operationId": "cameraGet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraStateDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Read the camera",
+        "tags": [
+          "camera"
+        ]
+      }
+    },
+    "/v1/camera/set": {
+      "post": {
+        "operationId": "cameraSet",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraDto"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraStateDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Adjust the manual camera",
+        "tags": [
+          "camera"
+        ]
+      }
+    },
+    "/v1/effect/load": {
+      "post": {
+        "operationId": "effectLoad",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EffectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Load an FX graph",
+        "tags": [
+          "effect"
+        ]
+      }
+    },
+    "/v1/job/cancel": {
+      "post": {
+        "operationId": "jobCancel",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobIdDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Cancel an export",
+        "tags": [
+          "job"
+        ]
+      }
+    },
+    "/v1/job/status": {
+      "post": {
+        "operationId": "jobStatus",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobIdDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Inspect an export",
+        "tags": [
+          "job"
+        ]
+      }
+    },
+    "/v1/jobs/{jobId}": {
+      "delete": {
+        "operationId": "cancelById",
+        "parameters": [
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Cancel an export by ID"
+      },
+      "get": {
+        "operationId": "statusById",
+        "parameters": [
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Inspect an export by ID"
+      }
+    },
+    "/v1/light/set": {
+      "post": {
+        "operationId": "lightSet",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LightDto"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Insert a light key",
+        "tags": [
+          "light"
+        ]
+      }
+    },
+    "/v1/model/list": {
+      "post": {
+        "operationId": "modelList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModelDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "List loaded models",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/model/load": {
+      "post": {
+        "operationId": "modelLoad",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelIdDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Add a model",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/model/remove": {
+      "post": {
+        "operationId": "modelRemove",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTargetDto"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Remove a model",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/morph/setWeight": {
+      "post": {
+        "operationId": "morphSetWeight",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MorphDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Insert a morph key",
+        "tags": [
+          "morph"
+        ]
+      }
+    },
+    "/v1/motion/load": {
+      "post": {
+        "operationId": "motionLoad",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Import VMD or VMdayo motion",
+        "tags": [
+          "motion"
+        ]
+      }
+    },
+    "/v1/render/frame": {
+      "post": {
+        "operationId": "renderFrame",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrameDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Queue a still image",
+        "tags": [
+          "render"
+        ]
+      }
+    },
+    "/v1/render/sequence": {
+      "post": {
+        "operationId": "renderSequence",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SequenceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Queue a numbered image sequence",
+        "tags": [
+          "render"
+        ]
+      }
+    },
+    "/v1/render/video": {
+      "post": {
+        "operationId": "renderVideo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Queue a video-only MP4 export",
+        "tags": [
+          "render"
+        ]
+      }
+    },
+    "/v1/renderer/capabilities": {
+      "get": {
+        "operationId": "capabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Inspect device capabilities"
+      },
+      "post": {
+        "operationId": "rendererCapabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Inspect device capabilities",
+        "tags": [
+          "renderer"
+        ]
+      }
+    },
+    "/v1/renderer/configure": {
+      "post": {
+        "operationId": "rendererConfigure",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigureDto"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Configure preview and output sampling",
+        "tags": [
+          "renderer"
+        ]
+      }
+    },
+    "/v1/renderer/list": {
+      "post": {
+        "operationId": "rendererList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RendererDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "List renderer availability",
+        "tags": [
+          "renderer"
+        ]
+      }
+    },
+    "/v1/renderer/select": {
+      "post": {
+        "operationId": "rendererSelect",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RendererSelectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Select a renderer",
+        "tags": [
+          "renderer"
+        ]
+      }
+    },
+    "/v1/scene/clear": {
+      "post": {
+        "operationId": "sceneClear",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Discard the current scene",
+        "tags": [
+          "scene"
+        ]
+      }
+    },
+    "/v1/scene/load": {
+      "post": {
+        "operationId": "sceneLoad",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Replace the scene with a trusted .dayo project",
+        "tags": [
+          "scene"
+        ]
+      }
+    },
+    "/v1/scene/save": {
+      "post": {
+        "operationId": "sceneSave",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Save a .dayo project",
+        "tags": [
+          "scene"
+        ]
+      }
+    },
+    "/v1/timeline/get": {
+      "post": {
+        "operationId": "timelineGet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Read playback state",
+        "tags": [
+          "timeline"
+        ]
+      }
+    },
+    "/v1/timeline/pause": {
+      "post": {
+        "operationId": "timelinePause",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Pause playback",
+        "tags": [
+          "timeline"
+        ]
+      }
+    },
+    "/v1/timeline/play": {
+      "post": {
+        "operationId": "timelinePlay",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Start playback",
+        "tags": [
+          "timeline"
+        ]
+      }
+    },
+    "/v1/timeline/seek": {
+      "post": {
+        "operationId": "timelineSeek",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeekDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "401": {
+            "description": "Bearer token required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            },
+            "description": "Renderer request error"
+          }
+        },
+        "summary": "Seek to a frame",
+        "tags": [
+          "timeline"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

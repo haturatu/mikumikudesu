@@ -1,45 +1,43 @@
 """Optional end-to-end tests. DAYO_SOCKET and DAYO_WORKER must be disposable servers."""
 import asyncio
+import json
 import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 
-from aiohttp.test_utils import TestClient, TestServer
+from websockets.asyncio.client import connect
+from gateway_tests import gateway, http
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from mikumikudesu import Client, distribute
-from mikumikudesu.web import application
+
 
 
 class AdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_gateway(self):
-        token = "a" * 32
-        headers = {"Authorization": "Bearer " + token}
-        with tempfile.TemporaryDirectory() as temp:
-            async with TestClient(TestServer(application(Client.connect(), token))) as api:
-                self.assertEqual((await api.get("/v1/renderer/capabilities")).status, 401)
-                response = await api.get("/v1/renderer/capabilities", headers=headers)
-                self.assertEqual((await response.json())["active"], "preview")
-                out = Path(temp) / "video.mp4"
-                response = await api.post("/v1/render/video", headers=headers, json={
-                    "output": str(out), "width": 64, "height": 64, "first": 0, "last": 4,
-                })
-                self.assertEqual(response.status, 202, await response.text())
-                job = (await response.json())["jobId"]
-                async with api.ws_connect("/v1/ws", headers=headers) as ws:
-                    await ws.send_json(dict(jsonrpc="2.0", method="job.watch", params={"jobId": job}, id=2))
-                    while True:
-                        reply = await ws.receive_json(timeout=30)
-                        if "id" in reply:
-                            self.assertEqual(reply["result"]["status"], "completed")
-                            break
-                        self.assertEqual(reply["method"], "job.progress")
-                self.assertGreater(out.stat().st_size, 0)
-                response = await api.get("/v1/jobs/" + job, headers=headers)
-                self.assertEqual((await response.json())["completed"], 5)
+        binary = os.environ.get("DAYO_GATEWAY", "dayo-gateway")
+        with tempfile.TemporaryDirectory() as temp, gateway(binary, os.environ["DAYO_SOCKET"]) as (port, auth):
+            self.assertEqual(http(port, "GET", "/v1/renderer/capabilities", {})[0], 401)
+            self.assertEqual(http(port, "GET", "/v1/renderer/capabilities", auth)[1]["active"], "preview")
+            out = Path(temp) / "video.mp4"
+            status, response = http(port, "POST", "/v1/render/video", auth, {
+                "output": str(out), "width": 64, "height": 64, "first": 0, "last": 4,
+            })
+            self.assertEqual(status, 202, response)
+            job = response["jobId"]
+            async with connect(f"ws://127.0.0.1:{port}/v1/ws", additional_headers=auth) as ws:
+                await ws.send(json.dumps(dict(jsonrpc="2.0", method="job.watch", params={"jobId": job}, id=2)))
+                while True:
+                    reply = json.loads(await asyncio.wait_for(ws.recv(), 30))
+                    if "id" in reply:
+                        self.assertEqual(reply["result"]["status"], "completed")
+                        break
+                    self.assertEqual(reply["method"], "job.progress")
+            self.assertGreater(out.stat().st_size, 0)
+            self.assertEqual(http(port, "GET", "/v1/jobs/" + job, auth)[1]["completed"], 5)
 
     async def test_mcp(self):
         params = StdioServerParameters(command=sys.executable, args=["-m", "mikumikudesu", "mcp"],
